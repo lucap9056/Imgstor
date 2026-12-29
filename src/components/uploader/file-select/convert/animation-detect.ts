@@ -11,7 +11,8 @@ import { toast } from "sonner";
 export default async function DetectAnimation(
   context: FileSelectContext,
 ): Promise<boolean> {
-  const { translation, transcodeLogs, fileConverter, file } = context;
+  const { translation, transcodeLogs, fileConverter, file, pendingToastIds } =
+    context;
 
   const { t } = translation;
 
@@ -28,6 +29,7 @@ export default async function DetectAnimation(
       duration: Number.POSITIVE_INFINITY,
     },
   );
+  pendingToastIds.add(detectingToastId);
 
   const isAnimated = await fileConverter.DetectAnimation(
     detectingLog.abortController,
@@ -35,6 +37,7 @@ export default async function DetectAnimation(
     LogMessage,
   );
   toast.dismiss(detectingToastId);
+  pendingToastIds.delete(detectingToastId);
   detectingLog.remove();
 
   return isAnimated;

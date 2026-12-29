@@ -58,7 +58,8 @@ export interface LogResponse {
 }
 
 export interface ErrorResponse {
-  error: string;
+  functionName: "Error";
+  message: string;
 }
 
 export type WorkerRequest =
@@ -148,15 +149,12 @@ self.onmessage = async (e: MessageEvent<WorkerRequest>) => {
         break;
       }
     }
-  } catch (err: any) {
-    if (!(err instanceof Error)) {
-      if (err instanceof Object) {
-        throw new Error(JSON.stringify(err));
-      } else {
-        throw new Error(err.toString());
-      }
-    }
-    throw err;
+  } catch (err) {
+    const res: ErrorResponse = {
+      functionName: "Error",
+      message: err instanceof Error ? err.message : String(err),
+    };
+    self.postMessage(res);
   } finally {
     self.close();
   }

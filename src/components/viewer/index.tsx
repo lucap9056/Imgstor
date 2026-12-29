@@ -125,12 +125,18 @@ const MainViewer: React.FC = () => {
           },
         );
 
+        pendingToastIds.push(animationDetectToastId);
+
         const dynamic = await fileConverter.DetectAnimation(
           animationDetecting.abortController,
           file,
           LogMessage,
         );
         toast.dismiss(animationDetectToastId);
+        pendingToastIds.splice(
+          pendingToastIds.indexOf(animationDetectToastId),
+          1,
+        );
         animationDetecting.remove();
 
         const sourceFormat =

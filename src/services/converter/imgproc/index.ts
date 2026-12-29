@@ -11,6 +11,7 @@ import type {
   DecodeStaticImageResponse,
   DetectAnimationRequest,
   DetectAnimationResponse,
+  ErrorResponse,
   GetFirstFrameRequest,
   GetFirstFrameResponse,
   LogResponse,
@@ -111,14 +112,21 @@ export default class Imgproc {
       });
 
       worker.onerror = (err) => {
-        reject(err.error);
+        reject(new Error(err.message));
       };
 
       worker.onmessage = (
-        e: MessageEvent<DecodeStaticImageResponse | LogResponse>,
+        e: MessageEvent<
+          DecodeStaticImageResponse | LogResponse | ErrorResponse
+        >,
       ) => {
         if (e.data.functionName === "Log") {
           LogMessage(e.data.message);
+          return;
+        }
+
+        if (e.data.functionName === "Error") {
+          reject(new Error(e.data.message));
           return;
         }
 
@@ -157,14 +165,19 @@ export default class Imgproc {
       });
 
       worker.onerror = (err) => {
-        reject(err.error);
+        reject(new Error(err.message));
       };
 
       worker.onmessage = (
-        e: MessageEvent<DetectAnimationResponse | LogResponse>,
+        e: MessageEvent<DetectAnimationResponse | LogResponse | ErrorResponse>,
       ) => {
         if (e.data.functionName === "Log") {
           LogMessage(e.data.message);
+          return;
+        }
+
+        if (e.data.functionName === "Error") {
+          reject(new Error(e.data.message));
           return;
         }
 
@@ -206,14 +219,21 @@ export default class Imgproc {
       });
 
       worker.onerror = (err) => {
-        reject(err.error);
+        reject(new Error(err.message));
       };
 
       worker.onmessage = (
-        e: MessageEvent<ConvertAnimatedImageResponse | LogResponse>,
+        e: MessageEvent<
+          ConvertAnimatedImageResponse | LogResponse | ErrorResponse
+        >,
       ) => {
         if (e.data.functionName === "Log") {
           LogMessage(e.data.message);
+          return;
+        }
+
+        if (e.data.functionName === "Error") {
+          reject(new Error(e.data.message));
           return;
         }
 
@@ -271,14 +291,19 @@ export default class Imgproc {
       });
 
       worker.onerror = (err) => {
-        reject(err.error);
+        reject(new Error(err.message));
       };
 
       worker.onmessage = (
-        e: MessageEvent<GetFirstFrameResponse | LogResponse>,
+        e: MessageEvent<GetFirstFrameResponse | LogResponse | ErrorResponse>,
       ) => {
         if (e.data.functionName === "Log") {
           LogMessage(e.data.message);
+          return;
+        }
+
+        if (e.data.functionName === "Error") {
+          reject(new Error(e.data.message));
           return;
         }
 
