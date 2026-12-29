@@ -83,9 +83,13 @@ const Uploader: React.FC = () => {
     const image = await hostingService.Upload(save, file);
 
     if (save) {
-      const imageId = await imgstor
-        .appendImage(image, file.original.file)
-        .then((img) => imgstor.db.InsertImage(img));
+      try {
+        await imgstor.appendImage(image, file.original.file);
+      } catch {
+        toast.error(t("uploader.notification.backup-failed"));
+      }
+
+      const imageId = imgstor.db.InsertImage(image);
 
       for (const { tagId } of selectedTags) {
         imgstor.db.InsertImageTag(imageId, tagId);

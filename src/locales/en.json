@@ -15,6 +15,8 @@
     "title": "Something went wrong",
     "description": "An unexpected error occurred. Reloading the page usually fixes this.",
     "reload": "Reload",
+    "auto-save": "Your changes have not been saved to Google Drive.",
+    "retry": "Retry",
     "database-open": "Failed to open the database. The file on Google Drive was not modified.",
     "database-recovery": {
       "description": "Failed to open the database. Choose how to proceed.\n\nOverwrite: replace it with a new database. Existing image records and tags cannot be recovered.\nBack up and recreate: keep the existing database file, then create a new one. Backups cannot currently be restored from within the app.",
@@ -139,6 +141,7 @@
       "uploading": "Uploading image...",
       "saving": "Saving image...",
       "save-failed": "Failed to save image.",
+      "backup-failed": "Failed to back up the original file to Google Drive. Only the image record was kept.",
       "uploaded": "Image uploaded.",
       "link-copied": "Image link copied.",
       "converter": {

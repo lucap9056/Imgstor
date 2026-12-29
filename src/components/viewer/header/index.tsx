@@ -54,7 +54,7 @@ const Header: React.FC<Props> = ({ image }) => {
         {
           label: t("main.confirm"),
           variant: "primary",
-          onClick: () => {
+          onClick: async () => {
             const loading = loader.append();
             const savingToastId = toast.loading(t("main.saving"));
 
@@ -63,7 +63,7 @@ const Header: React.FC<Props> = ({ image }) => {
                 ...image,
                 title: ImgstorDB.EncodeText(value),
               });
-              imgstorDB.Save();
+              await imgstorDB.Save();
             } catch (err) {
               toast.error((err as Error).message);
             }

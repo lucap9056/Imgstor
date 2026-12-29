@@ -30,6 +30,7 @@ interface ImgstorData {
 
 type ImgstorDBEventDefinitions = {
   ImageUpdated: ImgstorImage;
+  Saved: undefined;
   ErrorOccurred: { message: string; error: Error };
 };
 export type ImgstorDBEvent<T extends keyof ImgstorDBEventDefinitions> =
@@ -220,18 +221,28 @@ export default class ImgstorDB extends EventDispatcher<ImgstorDBEventDefinitions
   private MarkChanged(): void {
     this.changed = true;
 
-    if (this.autoSaveTimeoutId) {
-      clearTimeout(this.autoSaveTimeoutId);
-    }
+    clearTimeout(this.autoSaveTimeoutId);
 
-    this.autoSaveTimeoutId = setTimeout(() => {
-      this.Save().catch((error) => {
-        this.emit("ErrorOccurred", {
-          message: "Auto-save failed",
-          error: error as Error,
-        });
+    this.autoSaveTimeoutId = setTimeout(
+      () => this.AutoSave(),
+      ImgstorDB.AUTO_SAVE_DEBOUNCE_MS,
+    );
+  }
+
+  private async AutoSave(): Promise<void> {
+    await this.savePromise?.catch(() => undefined);
+
+    if (!this.changed) return;
+
+    try {
+      await this.Save();
+    } catch (error) {
+      clearTimeout(this.autoSaveTimeoutId);
+      this.emit("ErrorOccurred", {
+        message: "Auto-save failed",
+        error: error as Error,
       });
-    }, ImgstorDB.AUTO_SAVE_DEBOUNCE_MS);
+    }
   }
 
   public GetHostingServices(
@@ -330,16 +341,25 @@ export default class ImgstorDB extends EventDispatcher<ImgstorDBEventDefinitions
   }
 
   private async SaveNow(): Promise<ImgstorData> {
-    if (this.autoSaveTimeoutId) {
-      clearTimeout(this.autoSaveTimeoutId);
-      this.autoSaveTimeoutId = undefined;
-    }
+    clearTimeout(this.autoSaveTimeoutId);
 
-    const { drive, db, dataFile } = this;
-
-    const dataBytes = db.export();
+    const dataBytes = this.db.export();
 
     this.changed = false;
+
+    try {
+      const dataFile = await this.WriteData(dataBytes);
+      this.emit("Saved", undefined);
+
+      return dataFile;
+    } catch (error) {
+      this.MarkChanged();
+      throw error;
+    }
+  }
+
+  private async WriteData(dataBytes: Uint8Array): Promise<ImgstorData> {
+    const { drive, dataFile } = this;
 
     if (dataFile.fileId === "") {
       const res = await drive.createFile(DataFile.name, DataFile.type);

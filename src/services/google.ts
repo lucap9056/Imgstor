@@ -149,6 +149,15 @@ function DriveAuthHeaders(accessToken: string): HeadersInit {
   return { Authorization: `Bearer ${accessToken}` };
 }
 
+async function EnsureOk(response: Response): Promise<Response> {
+  if (!response.ok) {
+    const body = await response.text();
+    throw new Error(`Drive API request failed (${response.status}): ${body}`);
+  }
+
+  return response;
+}
+
 async function DriveFetch(
   accessToken: string,
   path: string,
@@ -159,12 +168,7 @@ async function DriveFetch(
     headers: { ...DriveAuthHeaders(accessToken), ...init?.headers },
   });
 
-  if (!response.ok) {
-    const body = await response.text();
-    throw new Error(`Drive API request failed (${response.status}): ${body}`);
-  }
-
-  return response;
+  return EnsureOk(response);
 }
 
 async function DriveFetchJson<T>(
@@ -287,7 +291,7 @@ export class Drive {
   public async writeFile(fileId: string, file: File): Promise<void> {
     const content = await file.arrayBuffer();
 
-    await fetch(
+    const response = await fetch(
       `${DRIVE_UPLOAD_BASE}/files/${fileId}?uploadType=media&mimeType=${file.type}`,
       {
         method: "PATCH",
@@ -295,6 +299,8 @@ export class Drive {
         body: content,
       },
     );
+
+    await EnsureOk(response);
   }
 
   public async renameFile(fileId: string, name: string): Promise<void> {

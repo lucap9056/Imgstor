@@ -36,6 +36,34 @@ function App() {
     return () => imgstor.off("SignedOut", handleSignedOut);
   }, [imgstor, t]);
 
+  useEffect(() => {
+    if (!imgstor) return;
+
+    const { db } = imgstor;
+
+    const handleSaveFailed = () => {
+      toast.error(t("error.auto-save"), {
+        id: "auto-save-failed",
+        action: {
+          label: t("error.retry"),
+          onClick: () => db.Save().catch(console.error),
+        },
+        duration: Number.POSITIVE_INFINITY,
+      });
+    };
+
+    const handleSaved = () => {
+      toast.dismiss("auto-save-failed");
+    };
+
+    db.on("ErrorOccurred", handleSaveFailed);
+    db.on("Saved", handleSaved);
+    return () => {
+      db.off("ErrorOccurred", handleSaveFailed);
+      db.off("Saved", handleSaved);
+    };
+  }, [imgstor, t]);
+
   const SelectDatabaseRecovery = () =>
     new Promise<DatabaseRecovery>((resolve) => {
       confirm({

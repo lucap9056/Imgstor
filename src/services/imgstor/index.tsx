@@ -207,7 +207,12 @@ export default class Imgstor extends EventDispatcher<ImgstorEventDefinitions> {
             return reject(new Error());
           }
 
-          await google.drive.writeFile(fileId, file);
+          try {
+            await google.drive.writeFile(fileId, file);
+          } catch (err) {
+            await google.drive.deleteFile(fileId).catch(() => undefined);
+            throw err;
+          }
 
           image.fileId = fileId;
 
