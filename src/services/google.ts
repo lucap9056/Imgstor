@@ -47,7 +47,7 @@ export default class Google extends EventDispatcher<GoogleEventDefinitions> {
   private accessToken: string;
   private refreshTimeoutId?: ReturnType<typeof setTimeout>;
 
-  public static signIn = async (): Promise<Google> => {
+  public static signIn = async (rootFileNames: string[]): Promise<Google> => {
     let response: google.accounts.oauth2.TokenResponse;
     try {
       response = await RequestAccessToken("");
@@ -55,7 +55,7 @@ export default class Google extends EventDispatcher<GoogleEventDefinitions> {
       response = await RequestAccessToken("consent");
     }
 
-    const drive = await Drive.new(response.access_token);
+    const drive = await Drive.new(response.access_token, rootFileNames);
 
     return new Google(response, drive);
   };
@@ -138,11 +138,13 @@ export interface DriveFile {
 }
 
 export interface DriveFileList {
+  nextPageToken?: string;
   files?: DriveFile[];
 }
 
 const DRIVE_API_BASE = "https://www.googleapis.com/drive/v3";
 const DRIVE_UPLOAD_BASE = "https://www.googleapis.com/upload/drive/v3";
+const FOLDER_MIME_TYPE = "application/vnd.google-apps.folder";
 const DRIVE_FILE_FIELDS = "id, name, mimeType, parents, webViewLink, iconLink";
 
 function DriveAuthHeaders(accessToken: string): HeadersInit {
@@ -211,40 +213,69 @@ async function CreateFile(
 export class Drive {
   public static readonly AppName: string = process.env.VITE_APP_NAME || "";
   private appRoot: DriveFile;
+  private prefetchedFiles: DriveFile[];
   private accessToken: string;
 
-  public static new = async (accessToken: string): Promise<Drive> => {
+  public static new = async (
+    accessToken: string,
+    rootFileNames: string[],
+  ): Promise<Drive> => {
     if (Drive.AppName === "") {
       throw new Error("APP_NAME cannot be empty.");
     }
 
-    const q = `'appDataFolder' in parents and name = '${Drive.AppName}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
+    const rootQuery = `'appDataFolder' in parents and name = '${Drive.AppName}' and mimeType = '${FOLDER_MIME_TYPE}'`;
+    const rootFilesQuery = rootFileNames
+      .map((name) => `name = '${name}'`)
+      .join(" or ");
 
-    const { files } = await ListFiles(accessToken, q, DRIVE_FILE_FIELDS);
+    const { files = [], nextPageToken } = await ListFiles(
+      accessToken,
+      `((${rootQuery}) or ${rootFilesQuery}) and trashed = false`,
+      DRIVE_FILE_FIELDS,
+    );
 
-    if (files === undefined || files.length === 0) {
-      const root = await CreateFile(
+    const roots = files.filter(
+      ({ name, mimeType }) =>
+        name === Drive.AppName && mimeType === FOLDER_MIME_TYPE,
+    );
+
+    if (roots.length === 1 && !nextPageToken) {
+      return new Drive(roots[0], accessToken, files);
+    }
+
+    const { files: existingRoots = [] } = await ListFiles(
+      accessToken,
+      `${rootQuery} and trashed = false`,
+      DRIVE_FILE_FIELDS,
+    );
+
+    const root =
+      existingRoots[0] ??
+      (await CreateFile(
         accessToken,
         {
           name: Drive.AppName,
-          mimeType: "application/vnd.google-apps.folder",
+          mimeType: FOLDER_MIME_TYPE,
           parents: ["appDataFolder"],
         },
         DRIVE_FILE_FIELDS,
-      );
+      ));
 
-      return new Drive(root, accessToken);
-    }
-
-    return new Drive(files[0], accessToken);
+    return new Drive(root, accessToken);
   };
 
-  constructor(appRoot: DriveFile, accessToken: string) {
+  constructor(
+    appRoot: DriveFile,
+    accessToken: string,
+    prefetchedFiles: DriveFile[] = [],
+  ) {
     if (!appRoot.id) {
       throw new Error("Drive app root folder has no ID.");
     }
 
     this.appRoot = appRoot;
+    this.prefetchedFiles = prefetchedFiles;
     this.accessToken = accessToken;
   }
 
@@ -252,22 +283,17 @@ export class Drive {
     this.accessToken = accessToken;
   }
 
-  public async searchFiles(
-    parentIds: string[],
-    ...filesName: string[]
-  ): Promise<DriveFileList> {
-    if (parentIds.length === 0) {
-      parentIds.push(this.appRoot.id);
-    }
+  public async searchRootFiles(name: string): Promise<DriveFileList> {
+    const rootId = this.appRoot.id;
 
-    const parents = `('${parentIds.join("' in parents or '")}' in parents )`;
-    let files = "";
+    const files = this.prefetchedFiles.filter(
+      (file) => file.name === name && file.parents?.includes(rootId),
+    );
 
-    if (filesName.length > 0) {
-      files = ` and ( name = '${filesName.join("' of name = '")}' )`;
-    }
+    // Creating a duplicate or picking another file would hide user data, so only an unambiguous match skips the query
+    if (files.length === 1) return { files };
 
-    const q = `${parents}${files} and trashed = false`;
+    const q = `'${rootId}' in parents and name = '${name}' and trashed = false`;
 
     try {
       return await ListFiles(this.accessToken, q, DRIVE_FILE_FIELDS);
@@ -349,7 +375,7 @@ export class Drive {
       this.accessToken,
       {
         name: folderName,
-        mimeType: "application/vnd.google-apps.folder",
+        mimeType: FOLDER_MIME_TYPE,
         parents: [parentId],
       },
       DRIVE_FILE_FIELDS,

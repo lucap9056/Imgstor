@@ -92,7 +92,7 @@ function App() {
     const loading = loader.append();
 
     try {
-      const google = await Google.signIn();
+      const google = await Google.signIn(Imgstor.RootFileNames);
       SetImgstor(await Imgstor.New(google, SelectDatabaseRecovery));
     } catch (err) {
       toast.error(

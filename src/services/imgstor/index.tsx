@@ -37,6 +37,11 @@ export type ImgstorEvent<T extends keyof ImgstorEventDefinitions> = CustomEvent<
 
 export default class Imgstor extends EventDispatcher<ImgstorEventDefinitions> {
   public static readonly OriginalFilesFolderName = "original_files";
+  public static readonly RootFileNames = [
+    ImgstorDB.FileName,
+    Settings.FileName,
+    Imgstor.OriginalFilesFolderName,
+  ];
 
   public static readonly NotStoredTag: ImgstorTag = {
     tagId: "",
@@ -87,7 +92,7 @@ export default class Imgstor extends EventDispatcher<ImgstorEventDefinitions> {
   private static ImagesFolder(drive: Drive): Promise<DriveFile> {
     return new Promise((resolve, reject) => {
       drive
-        .searchFiles([], Imgstor.OriginalFilesFolderName)
+        .searchRootFiles(Imgstor.OriginalFilesFolderName)
         .then((res) => {
           const { files } = res;
 

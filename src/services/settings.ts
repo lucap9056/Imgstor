@@ -50,6 +50,7 @@ export type SettingsEvent<T extends keyof SettingsEventDefinitions> =
   CustomEvent<SettingsEventDefinitions[T]>;
 
 export default class Settings extends EventDispatcher<SettingsEventDefinitions> {
+  public static readonly FileName: string = ConfigFile.name;
   public static readonly VERSION = 1;
   public static readonly DATABASE_VERSION = 1;
   public static readonly HOSTING_SERVICE_VERSION = 1;
@@ -115,7 +116,7 @@ export default class Settings extends EventDispatcher<SettingsEventDefinitions> 
   public static new = (drive: Drive): Promise<Settings> =>
     new Promise((resolve, reject) => {
       drive
-        .searchFiles([], ConfigFile.name)
+        .searchRootFiles(ConfigFile.name)
         .then(({ files }) => {
           if (!files) {
             return reject(new Error());

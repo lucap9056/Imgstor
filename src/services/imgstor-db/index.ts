@@ -96,6 +96,8 @@ ${ImageTag.CREATE_CMD}
 }
 
 export default class ImgstorDB extends EventDispatcher<ImgstorDBEventDefinitions> {
+  public static readonly FileName: string = DataFile.name;
+
   public static New = async (
     drive: Drive,
     selectRecovery: SelectDatabaseRecovery,
@@ -144,7 +146,7 @@ export default class ImgstorDB extends EventDispatcher<ImgstorDBEventDefinitions
   private static ReadData(drive: Drive): Promise<ImgstorData> {
     return new Promise((resolve, reject) => {
       drive
-        .searchFiles([], DataFile.name)
+        .searchRootFiles(DataFile.name)
         .then(async (res) => {
           if (!res.files || res.files.length === 0) {
             return resolve(await ImgstorDB.CreateDataFile(drive));
