@@ -8,6 +8,11 @@
   <meta name="description" content="Imgstor" />
   <link rel="icon" type="image/png" href="/favicon.ico" />
   <title>Imgstor</title>
+  <link rel="prefetch" href="/wasm/sql-wasm.wasm" as="fetch" type="application/wasm" crossorigin />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- media="print" keeps font stylesheets from blocking first paint -->
+  <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/budokan-rounded" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@100..900&amp;family=Poetsen+One&amp;family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&amp;display=swap" media="print" onload="this.media='all'" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 

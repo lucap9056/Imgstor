@@ -1,4 +1,3 @@
-import { merge } from "lodash";
 import type { Drive } from "services/google";
 import EventDispatcher from "structs/event-dispatcher";
 
@@ -88,6 +87,31 @@ export default class Settings extends EventDispatcher<SettingsEventDefinitions> 
     },
   };
 
+  private static WithDefaults(config: ImgstorConfig): ImgstorConfig {
+    const { DefaultConfig } = Settings;
+    const defaults = DefaultConfig.hostingServices;
+    const hostingServices: Partial<HostingServicesConfig> =
+      config.hostingServices ?? {};
+
+    return {
+      ...DefaultConfig,
+      ...config,
+      database: { ...DefaultConfig.database, ...config.database },
+      hostingServices: {
+        ...defaults,
+        ...hostingServices,
+        local: { ...defaults.local, ...hostingServices.local },
+        importExternal: {
+          ...defaults.importExternal,
+          ...hostingServices.importExternal,
+        },
+        imgur: { ...defaults.imgur, ...hostingServices.imgur },
+        catbox: { ...defaults.catbox, ...hostingServices.catbox },
+        smms: { ...defaults.smms, ...hostingServices.smms },
+      },
+    };
+  }
+
   public static new = (drive: Drive): Promise<Settings> =>
     new Promise((resolve, reject) => {
       drive
@@ -117,7 +141,7 @@ export default class Settings extends EventDispatcher<SettingsEventDefinitions> 
                 config.fileId = fileId;
 
                 const settings = new Settings(
-                  merge({ ...Settings.DefaultConfig }, config),
+                  Settings.WithDefaults(config),
                   drive,
                 );
                 resolve(settings);

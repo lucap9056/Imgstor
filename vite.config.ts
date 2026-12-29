@@ -83,6 +83,7 @@ export default defineConfig(({ mode }) => {
         "global-components": path.resolve(__dirname, "./src/global-components"),
         "route-paths": path.resolve(__dirname, "./src/route-paths"),
         components: path.resolve(__dirname, "./src/components"),
+        locales: path.resolve(__dirname, "./src/locales"),
         services: path.resolve(__dirname, "./src/services"),
         structs: path.resolve(__dirname, "./src/structs"),
         styles: path.resolve(__dirname, "./src/styles"),
