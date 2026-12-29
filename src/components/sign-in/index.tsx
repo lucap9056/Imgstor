@@ -16,7 +16,7 @@ const SignIn: React.FC<Props> = ({ onSignIn }) => {
         <div className={styles.left}>
           <div className={styles.appname}>{t("app.name")}</div>
           <button className={styles.button} onClick={() => onSignIn()}>
-            {t("google.signin")}
+            {t("google.signin.label")}
           </button>
         </div>
         <div className={styles.right}>

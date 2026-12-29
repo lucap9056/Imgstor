@@ -115,7 +115,7 @@ const MainViewer: React.FC = () => {
 
         const animationDetecting = transcodeLogs.add();
         const animationDetectToastId = toast(
-          t("uploader.file.notifiaction.aniation-detecting"),
+          t("uploader.file.notification.animation-detecting"),
           {
             action: {
               label: t("main.abort"),
@@ -159,7 +159,7 @@ const MainViewer: React.FC = () => {
             const transcode = transcodeLogs.add();
 
             const transcodeToastId = toast(
-              t("uploader.file.notifiaction.transcoding"),
+              t("uploader.file.notification.transcoding"),
               {
                 action: {
                   label: t("main.abort"),
@@ -205,7 +205,7 @@ const MainViewer: React.FC = () => {
 
             const transcode = transcodeLogs.add();
             const transcodeToastId = toast(
-              t("uploader.file.notifiaction.transcoding"),
+              t("uploader.file.notification.transcoding"),
               {
                 action: {
                   label: t("main.abort"),
@@ -236,15 +236,15 @@ const MainViewer: React.FC = () => {
         }
 
         if (imageFile.processed) {
-          const originalSize = Converter.InferFileFormat(
-            imageFile.original.file,
+          const originalSize = Converter.FormatFileSize(
+            imageFile.original.file.size,
           );
-          const processedSize = Converter.InferFileFormat(
-            imageFile.processed.file,
+          const processedSize = Converter.FormatFileSize(
+            imageFile.processed.file.size,
           );
 
           toast(
-            t("uploader.file.notifiaction.converted-size", {
+            t("uploader.file.notification.converted-size", {
               originalSize,
               processedSize,
             }),
@@ -346,7 +346,7 @@ const MainViewer: React.FC = () => {
   const Delete = async () => {
     const loading = loader.append();
 
-    const removingToastId = toast.loading(t("viewer.notifiaction.deleting"));
+    const removingToastId = toast.loading(t("viewer.notification.deleting"));
 
     try {
       const hostingService =

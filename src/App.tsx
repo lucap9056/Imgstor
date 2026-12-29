@@ -70,7 +70,7 @@ function App() {
       toast.error(
         err instanceof DatabaseOpenError
           ? t("error.database-open")
-          : t("google.signin.fail"),
+          : t("google.signin.failed"),
       );
       console.error(err);
     }

@@ -72,6 +72,7 @@
       "export": "Export config",
       "import": "Import config",
       "notification": {
+        "loading": "Loading storage usage...",
         "clearing": "Clearing storage...",
         "cleared": "Storage cleared successfully."
       },
@@ -87,7 +88,7 @@
       },
       "remove": {
         "label": "Remove tag",
-        "drop": "Drag here to remove"
+        "drag": "Drag here to remove"
       }
     },
     "alert": {
@@ -119,9 +120,12 @@
         "not-supported": "Unsupported file preview"
       },
       "notification": {
-        "aniation-detecting": "Detecting animation...",
+        "animation-detecting": "Detecting animation...",
         "transcoding": "Transcoding...",
         "converted-size": "Converted size: {{originalSize}} -> {{processedSize}}"
+      },
+      "error": {
+        "processing": "Failed to process file: {{message}}"
       },
       "alert": {
         "converter": {
@@ -136,7 +140,10 @@
       "saving": "Saving image...",
       "save-failed": "Failed to save image.",
       "uploaded": "Image uploaded.",
-      "link-copied": "Image link copied."
+      "link-copied": "Image link copied.",
+      "converter": {
+        "cancel": "Conversion cancelled."
+      }
     },
     "alert": {
       "upload": "Are you sure you want to upload?"
@@ -175,8 +182,9 @@
       "downloading": "Downloading image...",
       "reupload": "Are you sure you want to reupload?"
     },
-    "notifiaction": {
+    "notification": {
       "deleting": "Deleting image...",
+      "download-failed": "Failed to download image.",
       "link-copied": "Image link copied.",
       "not-stored": "The original file of this image is not stored in the database."
     }

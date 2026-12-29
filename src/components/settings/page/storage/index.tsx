@@ -23,7 +23,9 @@ const SettingStorage: React.FC = () => {
   const handleLoad = async () => {
     const loading = loader.append();
 
-    const loadingToastId = toast.loading(t("settings.notification.load"));
+    const loadingToastId = toast.loading(
+      t("settings.storage.notification.loading"),
+    );
 
     try {
       const usage = await imgstor.using;
@@ -101,7 +103,7 @@ const SettingStorage: React.FC = () => {
 
             try {
               await imgstor.clear();
-              toast.success(t("settings.sotorage.notification.cleared"));
+              toast.success(t("settings.storage.notification.cleared"));
 
               location.hash = "";
               location.reload();

@@ -43,7 +43,7 @@ const TagsSelect: React.FC<Props> = ({ imgstor, onchange }) => {
 
   return (
     <div className={styles.upload_tags} onClick={HandleSelectTags}>
-      <label>{t("uplaoder.label.selected-tags")}</label>
+      <label>{t("uploader.label.selected-tags")}</label>
       <div className={styles.upload_selected_tags}>
         {selectedTags.map((tag) => (
           <div className={componentStyles.tag} key={tag.tagId}>

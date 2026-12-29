@@ -108,7 +108,7 @@ const ImageComponenet: React.FC<Props> = ({ image, onload }) => {
         <svg xmlns="http://www.w3.org/2000/svg" width="${adjustedWidth}" height="${adjustedHeight}" viewBox="0 0 ${adjustedWidth} ${adjustedHeight}">
             <rect width="100%" height="100%" fill="#f8d7da"/>
             <text x="50%" y="50%" font-size="24" text-anchor="middle" fill="#721c24" dominant-baseline="middle">
-                <tspan x="50%" dy="-15">${t("image_preview_failed")}</tspan>
+                <tspan x="50%" dy="-15">${t("image.preview.failed")}</tspan>
                 <tspan x="50%" dy="30">${image.previewUrl}</tspan>
             </text>
         </svg>

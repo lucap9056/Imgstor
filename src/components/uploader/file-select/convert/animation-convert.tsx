@@ -172,7 +172,7 @@ async function ConfirmConvert(
   const transcode = transcodeLogs.add();
   const LogMessage = (msg: string) => transcodeLogs.println(msg);
 
-  const transcodeToastId = toast(t("uploader.file.notifiaction.transcoding"), {
+  const transcodeToastId = toast(t("uploader.file.notification.transcoding"), {
     action: {
       label: t("main.abort"),
       onClick: () => transcode.abortController.abort(),
@@ -245,7 +245,7 @@ async function OnlyConvertPreviewImage(ctx: FileConvertContext) {
   const transcode = transcodeLogs.add();
   const LogMessage = (msg: string) => transcodeLogs.println(msg);
 
-  const transcodeToastId = toast(t("uploader.file.notifiaction.transcoding"), {
+  const transcodeToastId = toast(t("uploader.file.notification.transcoding"), {
     action: {
       label: t("main.abort"),
       onClick: () => transcode.abortController.abort(),
