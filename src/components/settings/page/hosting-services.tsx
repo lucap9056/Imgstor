@@ -161,6 +161,7 @@ const SettingHostingServices: React.FC = () => {
             name={NAMES.CATBOX_PROXY}
             value={catbox.proxy}
           />
+          <Label>{t("settings.hosting-service.description.proxy")}</Label>
           <Textbox
             label={t("settings.hosting-service.userhash")}
             name={NAMES.CATBOX_USERHASH}
@@ -179,6 +180,7 @@ const SettingHostingServices: React.FC = () => {
             name={NAMES.SMMS_PROXTY}
             value={smms.proxy}
           />
+          <Label>{t("settings.hosting-service.description.proxy")}</Label>
           <Textbox
             label={t("settings.hosting-service.api-token")}
             name={NAMES.SMMS_TOKEN}

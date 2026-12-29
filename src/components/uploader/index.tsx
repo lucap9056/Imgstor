@@ -214,8 +214,14 @@ const Uploader: React.FC = () => {
 
     const form = new FormData(e.target as HTMLFormElement);
 
+    const isThirdParty =
+      imageHostingService?.NAME !== Local.NAME &&
+      imageHostingService?.NAME !== ImportExternal.NAME;
+
     confirm({
-      description: t("uploader.alert.upload"),
+      description: isThirdParty
+        ? `${t("uploader.alert.upload")}\n${t("uploader.alert.public-notice")}`
+        : t("uploader.alert.upload"),
       buttons: [
         { label: t("main.cancel") },
         {

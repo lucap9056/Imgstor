@@ -1,7 +1,11 @@
 {
   "app": {
     "name": "Imgstor",
-    "description": "Your personal image manager. Imgstor turns your Google Drive into a powerful image library, allowing you to easily upload, manage, and publish to your chosen hosting service. Your data is under your control."
+    "description": "Your personal image manager. Imgstor turns your Google Drive into a powerful image library, allowing you to easily upload, manage, and publish to your chosen hosting service. Your data is under your control.",
+    "legal": {
+      "label": "Privacy Policy & Disclaimer",
+      "anchor": "en"
+    }
   },
   "google": {
     "loading": "Loading Google API...",
@@ -50,7 +54,8 @@
     "hosting-service": {
       "description": {
         "local": "Test mode: files will not be uploaded, but downloaded directly to local storage",
-        "import": "Import external images"
+        "import": "Import external images",
+        "proxy": "The proxy operator can access your images and credentials. Only use services you trust."
       },
       "title": {
         "local": "Local",
@@ -79,7 +84,7 @@
         "cleared": "Storage cleared successfully."
       },
       "alert": {
-        "clear": "Are you sure you want to clear all stored data?"
+        "clear": "Are you sure you want to clear all stored data?\n\nImages on hosting services will not be deleted, and you will no longer be able to manage them from Imgstor."
       }
     }
   },
@@ -150,7 +155,8 @@
       "delete-failed": "The hosting service failed to delete the image, so it is still online: {{message}}"
     },
     "alert": {
-      "upload": "Are you sure you want to upload?"
+      "upload": "Are you sure you want to upload?",
+      "public-notice": "The image will be public and may not be fully removable."
     },
     "copy-link": "Copy link"
   },

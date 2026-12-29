@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 
 import styles from "./style.module.scss";
 
+const LEGAL_URL = process.env.VITE_LEGAL_URL;
+
 interface Props {
   onSignIn: () => Promise<void>;
 }
@@ -23,7 +25,20 @@ const SignIn: React.FC<Props> = ({ onSignIn }) => {
           <div className={styles.mark}>
             <img src="./favicon.ico" />
           </div>
-          <div className={styles.description}>{t("app.description")}</div>
+          <div className={styles.description}>
+            {t("app.description")}
+            {LEGAL_URL && (
+              <div className={styles.legal}>
+                <a
+                  href={`${LEGAL_URL}#${t("app.legal.anchor")}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {t("app.legal.label")}
+                </a>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

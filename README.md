@@ -60,3 +60,9 @@ Ensure you have **Bun** and the **Rust** toolchain (with the `wasm32-unknown-unk
 bun install
 bun dev
 ```
+
+---
+
+## Privacy & Disclaimer
+
+Imgstor is an unofficial tool provided as is. See the [Privacy Policy & Disclaimer](LEGAL.md#en).

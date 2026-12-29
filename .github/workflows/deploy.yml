@@ -4,21 +4,25 @@ on:
   push:
     branches:
       - main
-    paths-ignore:
-      - '**.md'
-      - 'LICENSE'
-      - '.gitignore'
-      - '.gitattributes'
+    paths:
+      - '**'
+      - '!**.md'
+      - 'LEGAL.md'
+      - '!LICENSE'
+      - '!.gitignore'
+      - '!.gitattributes'
   pull_request:
     branches:
       - main
     types:
       - closed
-    paths-ignore:
-      - '**.md'
-      - 'LICENSE'
-      - '.gitignore'
-      - '.gitattributes'
+    paths:
+      - '**'
+      - '!**.md'
+      - 'LEGAL.md'
+      - '!LICENSE'
+      - '!.gitignore'
+      - '!.gitattributes'
   workflow_dispatch:
 
 permissions:
@@ -38,6 +42,7 @@ jobs:
       VITE_GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
       VITE_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
       VITE_APP_NAME: ${{ secrets.APP_NAME }}
+      VITE_LEGAL_URL: ${{ github.repository == 'lucap9056/Imgstor' && './legal.html' || '' }}
       
     steps:
       - name: Checkout repository
@@ -77,6 +82,10 @@ jobs:
 
       - name: Build project (Vite)
         run: bun run build
+
+      - name: Build legal page
+        if: github.repository == 'lucap9056/Imgstor'
+        run: bun scripts/build-legal.ts
 
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v3
