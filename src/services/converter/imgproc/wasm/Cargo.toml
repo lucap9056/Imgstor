@@ -4,15 +4,19 @@ version = "0.1.0"
 edition = "2021"
 
 [package.metadata.wasm-pack.profile.release]
-wasm-opt = false
+wasm-opt = ["-O3"]
 
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "s"
 
 [lib]
 crate-type = ["cdylib"]
 
 [dependencies]
 gif = "0.13.1"
-image = "0.25.5"
+image = { version = "0.25.5", default-features = false, features = ["gif", "png", "webp"] }
 js-sys = "0.3.76"
 png = "0.17.16"
 psd = "0.3.5"
