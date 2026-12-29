@@ -35,6 +35,12 @@ type ImgstorDBEventDefinitions = {
 export type ImgstorDBEvent<T extends keyof ImgstorDBEventDefinitions> =
   CustomEvent<ImgstorDBEventDefinitions[T]>;
 
+export class DatabaseOpenError extends Error {}
+
+export type DatabaseRecovery = "keep" | "overwrite" | "backup";
+
+export type SelectDatabaseRecovery = () => Promise<DatabaseRecovery>;
+
 const SQLITE_MAGIC = "SQLite format 3\0";
 
 function IsRawSqliteBytes(bytes: Uint8Array): boolean {
@@ -55,23 +61,17 @@ async function LoadDatabase(data: ArrayBuffer): Promise<Database> {
 
   const bytes = new Uint8Array(data);
 
-  let db: Database;
   try {
     const dbBytes = IsRawSqliteBytes(bytes)
       ? bytes
       : Base64ToUint8Array(new TextDecoder().decode(bytes));
-    db = new sql.Database(dbBytes);
-  } catch {
-    return NewDatabase();
-  }
-
-  try {
+    const db = new sql.Database(dbBytes);
     Info.ensureVersion(db);
-  } catch {
-    return NewDatabase();
-  }
 
-  return db;
+    return db;
+  } catch (cause) {
+    throw new DatabaseOpenError("Failed to open existing database.", { cause });
+  }
 }
 
 async function NewDatabase(): Promise<Database> {
@@ -95,15 +95,50 @@ ${ImageTag.CREATE_CMD}
 }
 
 export default class ImgstorDB extends EventDispatcher<ImgstorDBEventDefinitions> {
-  public static New = async (drive: Drive): Promise<ImgstorDB> => {
+  public static New = async (
+    drive: Drive,
+    selectRecovery: SelectDatabaseRecovery,
+  ): Promise<ImgstorDB> => {
     const dataFile = await ImgstorDB.ReadData(drive);
 
-    const db = dataFile.data?.byteLength
-      ? await LoadDatabase(dataFile.data)
-      : await NewDatabase();
+    if (!dataFile.data?.byteLength) {
+      return new ImgstorDB(await NewDatabase(), drive, dataFile);
+    }
 
-    return new ImgstorDB(db, drive, dataFile);
+    try {
+      return new ImgstorDB(await LoadDatabase(dataFile.data), drive, dataFile);
+    } catch (err) {
+      if (!(err instanceof DatabaseOpenError)) throw err;
+
+      switch (await selectRecovery()) {
+        case "keep":
+          throw err;
+        case "overwrite":
+          return new ImgstorDB(await NewDatabase(), drive, dataFile);
+        case "backup": {
+          const db = await NewDatabase();
+          const backupName = `${DataFile.name}.${Date.now()}.bak`;
+          await drive.renameFile(dataFile.fileId, backupName);
+
+          return new ImgstorDB(
+            db,
+            drive,
+            await ImgstorDB.CreateDataFile(drive),
+          );
+        }
+      }
+    }
   };
+
+  private static async CreateDataFile(drive: Drive): Promise<ImgstorData> {
+    const { id } = await drive.createFile(DataFile.name, DataFile.type);
+
+    if (!id) {
+      throw new Error("Failed to create database file.");
+    }
+
+    return { fileId: id };
+  }
 
   private static ReadData(drive: Drive): Promise<ImgstorData> {
     return new Promise((resolve, reject) => {
@@ -111,13 +146,7 @@ export default class ImgstorDB extends EventDispatcher<ImgstorDBEventDefinitions
         .searchFiles([], DataFile.name)
         .then(async (res) => {
           if (!res.files || res.files.length === 0) {
-            const res = await drive.createFile(DataFile.name, DataFile.type);
-
-            if (!res.id) {
-              return reject(new Error("Failed to create database file."));
-            }
-
-            return resolve({ fileId: res.id });
+            return resolve(await ImgstorDB.CreateDataFile(drive));
           }
 
           const fileId = res.files[0].id;

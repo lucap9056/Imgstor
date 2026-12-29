@@ -12,6 +12,7 @@ import ImgstorDB, {
   type ImgstorImage,
   type ImgstorImageSort,
   type ImgstorTag,
+  type SelectDatabaseRecovery,
 } from "services/imgstor-db";
 import Settings, { type ImgstorConfig } from "services/settings";
 import TagsSelector from "services/tags-selector";
@@ -48,11 +49,14 @@ export default class Imgstor extends EventDispatcher<ImgstorEventDefinitions> {
     return time + random;
   }
 
-  public static New = async (google: Google): Promise<Imgstor> => {
+  public static New = async (
+    google: Google,
+    selectRecovery: SelectDatabaseRecovery,
+  ): Promise<Imgstor> => {
     const [images, settings, db] = await Promise.all([
       Imgstor.ImagesFolder(google.drive),
       Settings.new(google.drive),
-      ImgstorDB.New(google.drive),
+      ImgstorDB.New(google.drive, selectRecovery),
     ]);
 
     Imgstor.PresetHostingServices(db);

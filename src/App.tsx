@@ -1,3 +1,4 @@
+import { useConfirm } from "global-components/confirm-dialog";
 import Loader, { useLoader } from "global-components/loader";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -15,9 +16,11 @@ import MainView from "components/viewer";
 import RoutePaths from "route-paths/index";
 import Google from "services/google";
 import Imgstor, { ImgstorProvider } from "services/imgstor";
+import { DatabaseOpenError, type DatabaseRecovery } from "services/imgstor-db";
 
 function App() {
   const loader = useLoader();
+  const confirm = useConfirm();
   const { t } = useTranslation();
   const [imgstor, SetImgstor] = useState<Imgstor>();
 
@@ -33,14 +36,42 @@ function App() {
     return () => imgstor.off("SignedOut", handleSignedOut);
   }, [imgstor, t]);
 
+  const SelectDatabaseRecovery = () =>
+    new Promise<DatabaseRecovery>((resolve) => {
+      confirm({
+        description: t("error.database-recovery.description"),
+        buttons: [
+          {
+            label: t("error.database-recovery.keep"),
+            onClick: () => resolve("keep"),
+          },
+          {
+            label: t("error.database-recovery.overwrite"),
+            variant: "danger",
+            onClick: () => resolve("overwrite"),
+          },
+          {
+            label: t("error.database-recovery.backup"),
+            variant: "primary",
+            onClick: () => resolve("backup"),
+          },
+        ],
+        onDismiss: () => resolve("keep"),
+      });
+    });
+
   const HandleSignIn = async () => {
     const loading = loader.append();
 
     try {
       const google = await Google.signIn();
-      SetImgstor(await Imgstor.New(google));
+      SetImgstor(await Imgstor.New(google, SelectDatabaseRecovery));
     } catch (err) {
-      toast.error(t("google.signin.fail"));
+      toast.error(
+        err instanceof DatabaseOpenError
+          ? t("error.database-open")
+          : t("google.signin.fail"),
+      );
       console.error(err);
     }
 

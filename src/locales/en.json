@@ -14,7 +14,14 @@
   "error": {
     "title": "Something went wrong",
     "description": "An unexpected error occurred. Reloading the page usually fixes this.",
-    "reload": "Reload"
+    "reload": "Reload",
+    "database-open": "Failed to open the database. The file on Google Drive was not modified.",
+    "database-recovery": {
+      "description": "Failed to open the database. Choose how to proceed.\n\nOverwrite: replace it with a new database. Existing image records and tags cannot be recovered.\nBack up and recreate: keep the existing database file, then create a new one. Backups cannot currently be restored from within the app.",
+      "keep": "Make no changes",
+      "overwrite": "Overwrite",
+      "backup": "Back up and recreate"
+    }
   },
   "main": {
     "confirm": "Confirm",

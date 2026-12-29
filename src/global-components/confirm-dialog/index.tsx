@@ -16,6 +16,7 @@ export interface ConfirmOptions {
   title?: string;
   description: React.ReactNode;
   buttons: ConfirmButton[];
+  onDismiss?: () => void;
 }
 
 type Confirm = (options: ConfirmOptions) => void;
@@ -31,6 +32,13 @@ export const ConfirmDialogProvider: React.FC<{
     setCurrent(options);
   }, []);
 
+  const HandleOpenChange = (open: boolean) => {
+    if (open) return;
+
+    setCurrent(null);
+    current?.onDismiss?.();
+  };
+
   const HandleButtonClick = (button: ConfirmButton) => {
     if (!button.keepOpen) {
       setCurrent(null);
@@ -41,10 +49,7 @@ export const ConfirmDialogProvider: React.FC<{
   return (
     <ConfirmDialogContext.Provider value={confirm}>
       {children}
-      <AlertDialog.Root
-        open={current !== null}
-        onOpenChange={(open) => !open && setCurrent(null)}
-      >
+      <AlertDialog.Root open={current !== null} onOpenChange={HandleOpenChange}>
         <AlertDialog.Portal>
           <AlertDialog.Overlay className={styles.overlay} />
           <AlertDialog.Content className={styles.content}>

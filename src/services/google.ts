@@ -297,6 +297,14 @@ export class Drive {
     );
   }
 
+  public async renameFile(fileId: string, name: string): Promise<void> {
+    await DriveFetch(this.accessToken, `/files/${fileId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name }),
+    });
+  }
+
   public async createFile(
     name: string,
     mimeType: string,
