@@ -16,11 +16,12 @@ interface Props {
 }
 
 const Options: React.FC<Props> = (props) => {
-  const [options, SetOptions] = useState<Option[]>(props.options);
+  const [openedOptions, SetOpenedOptions] = useState<Option[]>();
+  const options = openedOptions ?? props.options;
 
   const HandleOptionClick = ({ subOptions, handler }: Option) => {
     if (Array.isArray(subOptions) && subOptions.length > 0) {
-      SetOptions(subOptions);
+      SetOpenedOptions(subOptions);
     } else if (handler) {
       handler();
     }

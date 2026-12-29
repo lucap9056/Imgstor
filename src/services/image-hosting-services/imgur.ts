@@ -96,13 +96,20 @@ export default class Imgur {
   public async Delete(image: ImgstorImage): Promise<void> {
     const { clientId } = this;
 
-    await fetch(`https://api.imgur.com/3/image/${image.deleteImageUrl}`, {
-      method: "DELETE",
-      headers: {
-        Authorization: `Client-ID ${clientId}`,
+    const response = await fetch(
+      `https://api.imgur.com/3/image/${image.deleteImageUrl}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Client-ID ${clientId}`,
+        },
+        redirect: "follow",
       },
-      redirect: "follow",
-    });
+    );
+
+    if (!response.ok) {
+      throw new Error(`Imgur responded with status ${response.status}`);
+    }
   }
 
   public Preview(image: ImgstorImage): string {

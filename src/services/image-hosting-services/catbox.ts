@@ -232,7 +232,15 @@ export default class Catbox {
       );
     }
 
-    await Promise.all(deletePromises);
+    if (deletePromises.length === 0) {
+      throw new Error("Anonymous Catbox uploads cannot be deleted.");
+    }
+
+    for (const response of await Promise.all(deletePromises)) {
+      if (!response.ok) {
+        throw new Error((await response.text()) || `HTTP ${response.status}`);
+      }
+    }
   }
 
   public async Preview(image: ImgstorImage): Promise<string> {

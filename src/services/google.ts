@@ -383,9 +383,14 @@ export class Drive {
   }
 
   public async deleteFile(fileId: string): Promise<void> {
-    await DriveFetch(this.accessToken, `/files/${fileId}`, {
+    const response = await fetch(`${DRIVE_API_BASE}/files/${fileId}`, {
       method: "DELETE",
+      headers: DriveAuthHeaders(this.accessToken),
     });
+
+    if (response.status === 404) return;
+
+    await EnsureOk(response);
   }
 
   public async using(): Promise<number> {

@@ -126,9 +126,26 @@ const Uploader: React.FC = () => {
           {
             label: t("main.delete"),
             variant: "danger",
-            onClick: () => {
-              hostingService.Delete(image);
+            onClick: async () => {
               navigate(RoutePaths.HOME);
+
+              try {
+                await hostingService.Delete(image);
+              } catch (err) {
+                toast.error(
+                  t("uploader.notification.delete-failed", {
+                    message: (err as Error).message,
+                  }),
+                  {
+                    action: {
+                      label: t("uploader.copy-link"),
+                      onClick: () =>
+                        navigator.clipboard.writeText(image.imageUrl),
+                    },
+                    duration: Number.POSITIVE_INFINITY,
+                  },
+                );
+              }
             },
           },
           {

@@ -146,7 +146,8 @@
       "link-copied": "Image link copied.",
       "converter": {
         "cancel": "Conversion cancelled."
-      }
+      },
+      "delete-failed": "The hosting service failed to delete the image, so it is still online: {{message}}"
     },
     "alert": {
       "upload": "Are you sure you want to upload?"
@@ -183,7 +184,11 @@
       "change-title": "Are you sure you want to change the title?",
       "change-description": "Are you sure you want to change the description?",
       "downloading": "Downloading image...",
-      "reupload": "Are you sure you want to reupload?"
+      "reupload": "Are you sure you want to reupload?",
+      "delete-failed": "The hosting service failed to delete the image: {{message}}\n\nDelete the record and backup anyway? The image will stay online and can no longer be deleted from Imgstor.\n{{url}}",
+      "delete-record": "Delete anyway",
+      "reupload-delete-failed": "The hosting service failed to delete the old image: {{message}}\n\nReupload anyway? The old image will stay online.",
+      "reupload-anyway": "Reupload anyway"
     },
     "notification": {
       "deleting": "Deleting image...",

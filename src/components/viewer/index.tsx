@@ -282,6 +282,25 @@ const MainViewer: React.FC = () => {
     [hostingService, imgstor, t, transcodeLogs],
   );
 
+  const ConfirmDeleteFailure = useCallback(
+    (description: string, continueLabel: string) =>
+      new Promise<boolean>((resolve) => {
+        confirm({
+          description,
+          buttons: [
+            { label: t("main.cancel"), onClick: () => resolve(false) },
+            {
+              label: continueLabel,
+              variant: "danger",
+              onClick: () => resolve(true),
+            },
+          ],
+          onDismiss: () => resolve(false),
+        });
+      }),
+    [confirm, t],
+  );
+
   const HandleReupload = useCallback(() => {
     if (!image) return;
 
@@ -307,12 +326,21 @@ const MainViewer: React.FC = () => {
             }
 
             try {
-              const [file] = await Promise.all([
-                imgstor.DownloadImage(image),
-                hostingService.Delete(image),
-              ]);
-
+              const file = await imgstor.DownloadImage(image);
               const convertedFile = await FileConvert(file);
+
+              try {
+                await hostingService.Delete(image);
+              } catch (err) {
+                const shouldContinue = await ConfirmDeleteFailure(
+                  t("viewer.alert.reupload-delete-failed", {
+                    message: (err as Error).message,
+                  }),
+                  t("viewer.alert.reupload-anyway"),
+                );
+
+                if (!shouldContinue) return;
+              }
 
               convertedFile.title = image.title;
               convertedFile.description = image.description;
@@ -322,14 +350,16 @@ const MainViewer: React.FC = () => {
                 convertedFile,
               );
 
-              imgstor.db.UpdateImage({
+              const updatedImage = {
                 ...uploadedImage,
                 imageId: image.imageId,
                 fileId: image.fileId,
-              });
-              await imgstor.db.Save();
+              };
 
-              SetImage(uploadedImage);
+              imgstor.db.UpdateImage(updatedImage);
+              SetImage(updatedImage);
+
+              await imgstor.db.Save();
             } catch (err) {
               toast.error((err as Error).message);
             }
@@ -337,7 +367,15 @@ const MainViewer: React.FC = () => {
         },
       ],
     });
-  }, [image, hostingService, imgstor, confirm, t, FileConvert]);
+  }, [
+    image,
+    hostingService,
+    imgstor,
+    confirm,
+    t,
+    FileConvert,
+    ConfirmDeleteFailure,
+  ]);
 
   if (!imageId || !image) {
     return null;
@@ -352,13 +390,26 @@ const MainViewer: React.FC = () => {
       const hostingService =
         imgstor.availableHostingServices[image.hostingServiceId];
       if (hostingService && hostingService.NAME !== ImportExternal.NAME) {
-        hostingService.Delete(image);
+        try {
+          await hostingService.Delete(image);
+        } catch (err) {
+          const shouldContinue = await ConfirmDeleteFailure(
+            t("viewer.alert.delete-failed", {
+              message: (err as Error).message,
+              url: image.imageUrl,
+            }),
+            t("viewer.alert.delete-record"),
+          );
+
+          if (!shouldContinue) return;
+        }
       }
 
       if (image.fileId !== "") {
         await imgstor.removeImage(image);
       }
       imgstor.db.DeleteImage(image.imageId);
+      navigate(RoutePaths.HOME);
 
       await imgstor.db.Save();
     } catch (err) {
@@ -377,10 +428,7 @@ const MainViewer: React.FC = () => {
         {
           label: t("main.confirm"),
           variant: "danger",
-          onClick: async () => {
-            await Delete();
-            navigate(RoutePaths.HOME);
-          },
+          onClick: Delete,
         },
       ],
     });
