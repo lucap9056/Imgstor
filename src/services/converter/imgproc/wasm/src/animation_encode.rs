@@ -81,7 +81,8 @@ pub fn encode_gif(
     while let Some((image, delay_ms)) = decoder.next_frame() {
         frame_count += 1;
         logs(&format!("Encoding frame {}/{}...", frame_count, num_frames))?;
-        let delay = image::Delay::from_numer_denom_ms((delay_ms as f32 / 10.0).round() as u32, 100);
+        let rounded_delay_ms = (delay_ms + 5) / 10 * 10;
+        let delay = image::Delay::from_numer_denom_ms(rounded_delay_ms, 1);
         let frame: Frame = Frame::from_parts(image, 0, 0, delay);
         encoder
             .encode_frame(frame)

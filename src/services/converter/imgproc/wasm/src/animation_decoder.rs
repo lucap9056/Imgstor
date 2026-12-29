@@ -93,7 +93,8 @@ impl FrameDecoder for ImgprocApngDecoder {
     fn next_frame(&mut self) -> Option<(ImageBuffer<Rgba<u8>, Vec<u8>>, u32)> {
         match self.frames.next() {
             Some(frame) => {
-                let delay = frame.delay().numer_denom_ms().0;
+                let (numerator, denominator) = frame.delay().numer_denom_ms();
+                let delay = (numerator + denominator / 2) / denominator;
                 let image_data = frame.into_buffer();
                 Some((image_data, delay))
             }
@@ -176,7 +177,7 @@ impl FrameDecoder for ImgprocGifDecoder {
     fn next_frame(&mut self) -> Option<(ImageBuffer<Rgba<u8>, Vec<u8>>, u32)> {
         match self.frames.next() {
             Some(frame) => {
-                let delay = frame.delay().numer_denom_ms().0 * 10;
+                let delay = frame.delay().numer_denom_ms().0;
                 let image_data = frame.into_buffer();
                 Some((image_data, delay))
             }

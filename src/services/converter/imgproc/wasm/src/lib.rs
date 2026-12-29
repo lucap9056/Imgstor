@@ -96,7 +96,7 @@ fn animated_image_decode<'a>(
     logs: &mut CallbackLogs,
 ) -> Result<ImgprocFrameDecoder, JsError> {
     let decoder: ImgprocFrameDecoder = match format.to_lowercase().as_str() {
-        "apng" => ImgprocApngDecoder::new(image_data, logs)?,
+        "png" | "apng" => ImgprocApngDecoder::new(image_data, logs)?,
         "gif" => ImgprocGifDecoder::new(image_data, logs)?,
         "webp" => ImgprocWebpDecoder::new(image_data, logs)?,
         _ => {
@@ -113,7 +113,7 @@ fn animated_image_decode<'a>(
 #[wasm_bindgen(js_name = "WasmGetFirstFrame")]
 pub fn get_first_frame(image_data: &[u8], source_type: &str) -> Result<Uint8Array, JsError> {
     match source_type.to_lowercase().as_str() {
-        "apng" => apng_first_frame(image_data),
+        "png" | "apng" => apng_first_frame(image_data),
         "gif" => gif_first_frame(image_data),
         "webp" => webp_first_frame(image_data),
         _ => Err(JsError::new(&format!(
