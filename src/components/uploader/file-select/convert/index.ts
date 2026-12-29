@@ -7,6 +7,7 @@ import type {
 } from "components/uploader/file-select/convert/ctx";
 import StaticImageConvert from "components/uploader/file-select/convert/static-convert";
 import ImageConverter from "services/converter";
+import { FORMATS } from "services/converter/file-formats";
 import { ImageFile } from "services/image-hosting-services";
 import { toast } from "sonner";
 
@@ -29,9 +30,9 @@ export default async function (
 
   const LogMessage = (message: string) => transcodeLogs.println(message);
 
-  const sourceFormat = ImageConverter.InferFileFormat(file);
+  const inferredFormat = ImageConverter.InferFileFormat(file);
 
-  if (!sourceFormat) {
+  if (!inferredFormat) {
     const errorMessage = t("uploader.file.format.not-supported");
     LogMessage(errorMessage);
     toast.error(errorMessage);
@@ -39,9 +40,14 @@ export default async function (
     throw new Error(errorMessage);
   }
 
+  const isAnimation = await DetectAnimation(context);
+  const sourceFormat =
+    isAnimation && inferredFormat.name === "PNG"
+      ? FORMATS.APNG
+      : inferredFormat;
+
   console.log(sourceFormat);
 
-  const isAnimation = await DetectAnimation(context);
   const imageFile = new ImageFile(file, sourceFormat);
   const convertContext: FileConvertContext = {
     ...context,

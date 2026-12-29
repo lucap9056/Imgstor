@@ -107,9 +107,9 @@ const MainViewer: React.FC = () => {
       const pendingToastIds: (string | number)[] = [];
 
       try {
-        const sourceFormat = Converter.InferFileFormat(file);
+        const inferredFormat = Converter.InferFileFormat(file);
 
-        if (sourceFormat === undefined) {
+        if (inferredFormat === undefined) {
           throw new Error("invalid format");
         }
 
@@ -132,6 +132,11 @@ const MainViewer: React.FC = () => {
         );
         toast.dismiss(animationDetectToastId);
         animationDetecting.remove();
+
+        const sourceFormat =
+          dynamic && inferredFormat.name === "PNG"
+            ? FORMATS.APNG
+            : inferredFormat;
 
         const imageFile = new ImageFile(file, sourceFormat);
 
